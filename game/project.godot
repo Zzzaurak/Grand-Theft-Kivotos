@@ -1,0 +1,68 @@
+config_version=5
+
+[application]
+config/name="侠盗基沃托斯"
+config/icon="res://icon.svg"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="KivotosArcade"
+run/main_scene="res://main.tscn"
+run/main_scene.summer_bay="res://scenes/world/CityTour.tscn"
+config/name.summer_bay="基沃托斯 · 夏日海湾"
+run/max_fps=90
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.0549,0.102,0.196,1)
+
+[display]
+window/size/viewport_width=1440
+window/size/viewport_height=810
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+window/vsync/vsync_mode=1
+
+[rendering]
+renderer/rendering_method="forward_plus"
+environment/ssao/quality=1
+environment/ssao/half_size=true
+environment/ssao/adaptive_target=0.45
+environment/ssao/blur_passes=2
+rendering_device/driver.macos="metal"
+anti_aliasing/quality/screen_space_aa=1
+lights_and_shadows/directional_shadow/size=2048
+environment/defaults/default_clear_color=Color(0.0549,0.102,0.196,1)
+
+[shader_globals]
+
+kivotos_sun={
+"type": "vec3",
+"value": Vector3(0.47, 0.72, 0.51)
+}
+kivotos_night={
+"type": "float",
+"value": 0.0
+}
+kivotos_time={
+"type": "float",
+"value": 0.0
+}
+kivotos_hour={
+"type": "float",
+"value": 12.0
+}
+kivotos_horizon={
+"type": "vec3",
+"value": Vector3(0.45, 0.79, 1)
+}
+kivotos_zenith={
+"type": "vec3",
+"value": Vector3(0.02, 0.28, 0.84)
+}
+kivotos_key={
+"type": "vec3",
+"value": Vector3(1, 0.93, 0.81)
+}
+kivotos_origin={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}

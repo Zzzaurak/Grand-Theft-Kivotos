@@ -1,0 +1,12 @@
+*.bat text eol=crlf
+*.command text eol=lf
+*.py text eol=lf
+
+# Preserve binary assets when contributors use different checkout settings.
+*.glb binary
+*.blend binary
+*.png binary
+*.jpg binary
+*.ogg binary
+*.wav binary
+*.mp4 binary

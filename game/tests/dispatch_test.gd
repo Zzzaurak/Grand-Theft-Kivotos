@@ -1,0 +1,38 @@
+extends "res://tests/PlayKeys.gd"
+# Start through the ordinary field controls against an isolated live save.
+func run():
+	await keypress(KEY_ENTER)
+	await travel_to("sunny")
+	var pin: Dictionary = app.world.roam.story
+	check(pin and pin.value=="m00" and pin.node and pin.node.visible,"story guest")
+	check(pin.offer.plan==app.catalog.find_entry(app.session.board,"m00").choice.Available.options[0].plan,"quoted plan")
+	var initial: int = app.session.requests
+	await keypress(KEY_P)
+	check(app.screen=="board" and app.panel.subject=="m00","board is still available")
+	await keypress(KEY_ESCAPE)
+	await snap("story_guest",6)
+	check(app.screen=="play" and app.session.requests==initial,"preview stays local")
+	var corner: Vector3 = pin.at
+	await visit_pin("story","m00")
+	check(app.screen=="dialogue" and app.story_key=="m00" and app.street_origin.id=="m00","accept on pavement")
+	await keypress(KEY_ESCAPE)
+	check(await play_until_result(),"opening from street")
+	check(app.panel.focus=="roam" and app.settlement.result.first,"first clear, return to street")
+	await keypress(KEY_ENTER)
+	check(app.world.crew.body.position.distance_to(corner)<3.8 and app.world.roam.story.value=="m01","next chapter at original corner")
+	await keypress(KEY_Y)
+	await button("select4")
+	await button("drive")
+	check(app.world.rides.mounted(),"arrive by car")
+	await wait_frames(8)
+	print("CURB ",app.world.crew.body.position," -> ",app.world.roam.story.at," d=",app.world.crew.body.position.distance_to(app.world.roam.story.at)," ",app.world.hint())
+	check(app.world.roam.near.get("action")=="story","park at curb")
+	await keypress(KEY_F)
+	check(app.screen=="dialogue" and app.story_key=="m01" and app.street_origin.vehicle=="car","accept from car")
+	await keypress(KEY_ESCAPE)
+	check(await play_until_result(),"second street mission")
+	await keypress(KEY_ENTER)
+	check(app.world.rides.mounted() and app.world.rides.current.kind=="car","vehicle restored")
+	check(app.session.board.history.cleared.size()==2 and not app.session.board.active,"single settlement per job")
+	print("PASS M00 on foot and M01 by car, server offers, two settlements, return at curb, board retained")
+	await goodbye()

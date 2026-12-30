@@ -1,0 +1,7 @@
+[
+  {"id":"Momoi","name":"小桃","max":30,"delay":0.115,"reload":1.8,"power":12,"cd":12,"skill":"创作的苦恼","note":"扇形彩弹 · 姐妹联动灼烧","hp":112},
+  {"id":"Midori","name":"小绿","max":12,"delay":0.32,"reload":2.1,"power":32,"cd":12,"skill":"绘画艺术","note":"五连锁定 · 姐妹联动中毒","hp":108},
+  {"id":"Yuzu","name":"柚子","max":4,"delay":0.59,"reload":2.6,"power":54,"cd":16,"skill":"GAME START!","note":"大范围爆裂 · 高效清场","hp":125},
+  {"id":"Arisu","name":"爱丽丝","max":4,"delay":0.68,"reload":2.8,"power":66,"cd":24,"skill":"世界法则的崩坏","note":"直线光束 · 两层满充能","hp":145},
+  {"id":"Kei","name":"凯伊","max":6,"delay":0.33,"reload":2.2,"power":31,"cd":18,"skill":"信号增幅矩阵","note":"队伍增幅 · 加速恢复","hp":118}
+]

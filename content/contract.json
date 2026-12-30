@@ -1,0 +1,157 @@
+{
+  "version": {"value": 1},
+  "episodes": [
+    {"id": "m00", "district": "sunny", "steps": ["rally", "drive", "boss"]},
+    {"id": "m01", "district": "sunny", "steps": ["swap", "sprint", "wave"]},
+    {"id": "m02", "district": "sunny", "steps": ["stars", "meet", "duel"]},
+    {"id": "m03", "district": "abydos", "steps": ["meet", "bike", "circuit"]},
+    {"id": "m04", "district": "gehenna", "steps": ["photo", "ride", "race", "escape"]},
+    {"id": "m06", "district": "gehenna", "steps": ["meet", "paint", "drift"]},
+    {"id": "m07", "district": "trinity", "steps": ["puzzle", "tag", "escape"]},
+    {"id": "m08", "district": "abydos", "steps": ["photo", "collect", "escort"]},
+    {"id": "m09", "district": "abydos", "steps": ["race", "chase", "escape"]},
+    {"id": "m11", "district": "millennium", "steps": ["swap", "wave", "snipe"]},
+    {"id": "m12", "district": "millennium", "steps": ["defend", "duel"]},
+    {"id": "m13", "district": "millennium", "steps": ["meet", "puzzle", "reach"]},
+    {"id": "m15", "district": "millennium", "steps": ["signal", "collect", "escape"]},
+    {"id": "m16", "district": "eridu", "steps": ["drive", "evade", "reach"]},
+    {"id": "m17", "district": "eridu", "steps": ["collect", "recall", "meet"]},
+    {"id": "m18", "district": "eridu", "steps": ["signal", "relay"]},
+    {"id": "m19", "district": "sunny", "steps": ["drive", "meet", "defend"]},
+    {"id": "m20", "district": "eridu", "steps": ["evade", "recall", "sync"]},
+    {"id": "m21", "district": "eridu", "steps": ["collect", "relay"]},
+    {"id": "m22", "district": "eridu", "steps": ["bridge", "chase", "drive"]},
+    {"id": "m23", "district": "eridu", "steps": ["split"]},
+    {"id": "m24", "district": "eridu", "steps": ["break", "patch", "finale"]},
+    {"id": "b01", "district": "sunny", "steps": ["circuit", "race"]},
+    {"id": "b02", "district": "trinity", "steps": ["photo", "tag"]},
+    {"id": "b03", "district": "gehenna", "steps": ["puzzle", "defend"]},
+    {"id": "b04", "district": "abydos", "steps": ["collect", "duel"]},
+    {"id": "b05", "district": "millennium", "steps": ["relay", "sync"]},
+    {"id": "faust", "district": "abydos", "steps": ["mask", "vault", "collect", "wave", "escape"]},
+    {"id": "cycle", "district": "abydos", "steps": ["bike", "race"]},
+    {"id": "drift", "district": "gehenna", "steps": ["drift", "race"]},
+    {"id": "escort", "district": "gehenna", "steps": ["escort", "escape"]},
+    {"id": "arcade", "district": "sunny", "steps": ["cabinet"]},
+    {"id": "secret", "district": "eridu", "steps": ["evade", "boss", "duel"]},
+    {"id": "e01", "district": "sunny", "steps": ["collect", "wave"]},
+    {"id": "e02", "district": "gehenna", "steps": ["ride", "jump"]},
+    {"id": "e03", "district": "sunny", "steps": ["sprint", "collect"]},
+    {"id": "e04", "district": "sunny", "steps": ["puzzle", "meet"]},
+    {"id": "e05", "district": "millennium", "steps": ["chase", "duel"]},
+    {"id": "e06", "district": "millennium", "steps": ["meet", "puzzle"]},
+    {"id": "e07", "district": "abydos", "steps": ["paint", "photo"]},
+    {"id": "e08", "district": "trinity", "steps": ["collect", "escape"]},
+    {"id": "e09", "district": "gehenna", "steps": ["wave", "chase"]},
+    {"id": "e10", "district": "millennium", "steps": ["stealth", "reach"]}
+  ],
+  "heists": [
+    {
+      "id": "m05",
+      "district": "sunny",
+      "quiet": [
+        "photo",
+        "puzzle",
+        "snipe"
+      ],
+      "loud": [
+        "ride",
+        "convoy"
+      ],
+      "shared": [
+        "collect",
+        "escape"
+      ]
+    },
+    {
+      "id": "m10",
+      "district": "abydos",
+      "quiet": [
+        "disguise",
+        "stealth",
+        "signal"
+      ],
+      "loud": [
+        "wave",
+        "duel"
+      ],
+      "shared": [
+        "meet",
+        "escape"
+      ]
+    },
+    {
+      "id": "m14",
+      "district": "millennium",
+      "quiet": [
+        "stealth",
+        "puzzle",
+        "relay"
+      ],
+      "loud": [
+        "drive",
+        "wave"
+      ],
+      "shared": [
+        "boss",
+        "reach"
+      ]
+    }
+  ],
+  "stars": [
+    {"value": 1},
+    {"value": 2},
+    {"value": 3},
+    {"value": 4},
+    {"value": 5},
+    {"value": 6},
+    {"value": 7},
+    {"value": 8},
+    {"value": 9},
+    {"value": 10},
+    {"value": 11},
+    {"value": 12}
+  ],
+  "tapes": [
+    {
+      "id": {"value": 1},
+      "district": "sunny"
+    },
+    {
+      "id": {"value": 2},
+      "district": "sunny"
+    },
+    {
+      "id": {"value": 3},
+      "district": "millennium"
+    },
+    {
+      "id": {"value": 4},
+      "district": "millennium"
+    },
+    {
+      "id": {"value": 5},
+      "district": "abydos"
+    },
+    {
+      "id": {"value": 6},
+      "district": "abydos"
+    },
+    {
+      "id": {"value": 7},
+      "district": "gehenna"
+    },
+    {
+      "id": {"value": 8},
+      "district": "trinity"
+    },
+    {
+      "id": {"value": 9},
+      "district": "eridu"
+    },
+    {
+      "id": {"value": 10},
+      "district": "eridu"
+    }
+  ]
+}

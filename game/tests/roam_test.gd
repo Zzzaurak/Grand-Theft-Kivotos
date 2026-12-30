@@ -1,0 +1,120 @@
+extends "res://tests/PlayKeys.gd"
+
+func run():
+	await keypress(KEY_ENTER)
+	await keypress(KEY_M)
+	await button("zone_eridu")
+	await button("enter")
+	check(app.screen=="map","locked area")
+	await travel_to("sunny")
+	var w = app.world
+	check(absf(w.sky.get_hour()-13.2)<.35,"start in the summer light")
+	var revision: int=app.session.revision
+	await keypress(KEY_M)
+	await snap("summer_chart",3)
+	await button("chapter")
+	check(app.screen=="play" and w.gps.visible and w.landmark==w.roam.chapter.at,"chapter label points to the host")
+	await keypress(KEY_M)
+	await button("clear")
+	var page=app.panel
+	var cursor := Vector2(413,458)
+	var before: Vector3=page.MAP.inverse(cursor,page.view,page.LOCAL.grow(-27))
+	page._scale(1,cursor)
+	var after: Vector3=page.MAP.inverse(cursor,page.view,page.LOCAL.grow(-27))
+	check(page.zoom==1 and before.distance_to(after)<.001,"map scales around mouse")
+	await button("scale")
+	check(page.zoom==0 and page.view==w.zone.bay.bounds,"whole bay")
+	await button("shore_eridu")
+	check(app.screen=="map" and not w.landmark.is_finite(),"lower districts obey locks")
+	await button("shore_sunny")
+	check(app.screen=="play" and w.gps.visible and w.destination_name()=="晴空滨河街","live summer waypoint")
+	await snap("quay_route")
+	await keypress(KEY_M)
+	await button("clear")
+	await keypress(KEY_ESCAPE)
+	check(not w.landmark.is_finite() and app.session.revision==revision,"local routing leaves save alone")
+	await keypress(KEY_L)
+	check(app.world.crew.dress,"uniform")
+	await keypress(KEY_L)
+	emit_key(KEY_ALT,true)
+	await keypress(KEY_3)
+	emit_key(KEY_ALT,false)
+	await wait_frames(62)
+	check(app.world.crew.selected==2,"team wheel")
+	await keypress(KEY_F1)
+	await button("set_easy")
+	check(app.options.easy,"options")
+	await button("set_easy")
+	await keypress(KEY_ESCAPE)
+	await pickup_tapes()
+	check(app.world.roam.event and app.world.roam.event.value.begins_with("e"),"dynamic event")
+	check(app.session.board.history.tapes.size()==2,"two Sunny tapes")
+	for i in 6:
+		await keypress(KEY_Y)
+		await button("select"+str(i))
+		await button("drive")
+		check(app.world.rides.current.kind==preload("res://src/ui/Garage.gd").CARS[i],"ride "+str(i))
+		await keypress(KEY_N)
+		var fm = app.world.fm
+		check(fm.station==i+1,"channel selection")
+		# A nearby event can own the subtitle until its conversation ends.
+		for frame in 330:
+			await physics_frame
+			if fm.presenter==(fm.station!=6):
+				break
+		check(fm.presenter==(fm.station!=6),"radio or silent")
+		await snap("ride_"+str(i),8)
+		if fm.station==6:
+			await keypress(KEY_N)
+			for frame in 330:
+				await physics_frame
+				if fm.presenter:
+					break
+			check(fm.station==0 and fm.presenter,"cycle back to first FM station")
+		await keypress(KEY_V)
+		check(not app.world.rides.mounted(),"leave vehicle")
+	for i in 5:
+		await keypress(KEY_1+i)
+		await keypress(KEY_B)
+		await keypress(KEY_G,4)
+		var actor = app.world.crew.active
+		check(actor.index==i and actor.state=="Gift/Lob" and actor.right_hand>=0,"arc pose")
+		await wait_frames(201)
+		check(app.world.fight.gifts.is_empty(),"arc ended")
+	check(app.world.fight.amount==1,"shared inventory")
+	await keypress(KEY_J,3)
+	check(app.world.patrol.upload>7,"upload")
+	await keypress(KEY_H)
+	check(app.world.patrol.upload<=0 and app.world.patrol.stars==0,"interrupt")
+	await wait_frames(554)
+	await keypress(KEY_J,6)
+	await wait_frames(490)
+	check(app.world.patrol.stars>0,"patrol called")
+	check(app.world.fm.queued=="broadcast" and app.world.fm.deadline>0,"pending KivoTok headline")
+	await snap("siren",17)
+	var day: float=w.sky.get_hour()
+	var wind: float=w.sky.wind
+	var stars: int=w.patrol.stars
+	var inventory: int=w.fight.amount
+	await travel_to("club")
+	await keypress(KEY_M)
+	check(not app.panel.indoor,"club opens bay map")
+	await button("floor")
+	check(app.panel.indoor,"club floor plan")
+	await button("floor")
+	await travel_to("sunny")
+	check(app.world==w and w.patrol.stars==stars and w.fight.amount==inventory,"club visit suspends the chase and inventory")
+	check(absf(app.world.sky.get_hour()-day)<.29 and app.world.sky.wind>=wind,"travel preserves exact city time and weather")
+	await travel_to("club")
+	await visit_pin("studio")
+	check(app.screen=="studio","workbench")
+	await button("go_archive")
+	await play_collection()
+	await keypress(KEY_ESCAPE)
+	await visit_pin("board")
+	check(app.screen=="board","walk to board")
+	await keypress(KEY_ESCAPE)
+	await visit_pin("arcade")
+	check(app.screen=="board" and app.panel.subject=="arcade","arcade machine")
+	print("PASS Roaming, locked map, tapes, events, hotkeys, 6 rides, 6 stations, upload, patrol and club")
+	await goodbye()
