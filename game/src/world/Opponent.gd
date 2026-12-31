@@ -231,7 +231,10 @@ func _station(player: Vector3) -> Vector3:
 	var lane := 0.0 if middle else (-6.0 if air_slot%3==0 else 6.0)
 	var depth := 12.5+19*floorf(air_slot/3.)+(9.5 if middle else 0.0)
 	var phase := age*.73+seed_angle
-	var offset := Vector3(lane+.61*sin(phase),1.0 if middle else 0.0,-depth+.6*cos(phase))
+	# Banking shifts the rotor hub outward from the fuselage. Leave that
+	# margin inside the cables even at the outermost point of the sway.
+	var sway := .24 if world.zone.id=="bridge" else .61
+	var offset := Vector3(lane+sway*sin(phase),1.0 if middle else 0.0,-depth+.6*cos(phase))
 	if world.zone.id=="bridge":
 		return Vector3(0,5.05+.49*sin(phase*1.8),player.z)+offset
 	return player+Vector3(4*sin(world.elapsed*.28),7.45+1.3*sin(phase*1.8),2.6*cos(world.elapsed*.26))+offset

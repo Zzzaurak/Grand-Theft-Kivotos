@@ -1,6 +1,8 @@
 extends Node
 
 const Keys = preload("res://src/input/Bindings.gd")
+const ResumeStore = preload("res://src/api/ResumeStore.gd")
+const WorldResume = preload("res://src/world/WorldResume.gd")
 const Session = preload("res://src/api/Session.gd")
 const Catalog = preload("res://src/Catalog.gd")
 const Sound = preload("res://src/Sound.gd")
@@ -153,6 +155,7 @@ func close_game() -> void:
 	if closing:
 		return
 	closing = true
+	_remember_scene()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	process_mode = Node.PROCESS_MODE_DISABLED
 	# Stop music, effects and the tape player before the audio mixer shuts down.
@@ -289,8 +292,14 @@ func _display(name_of_panel: String, extra := "") -> void:
 	layer.add_child(panel)
 	sound.duck = .62 if name_of_panel in ["pause","dialogue","help","bindings","offline"] else 1.0
 
+func _pending_in_club() -> bool:
+	return world!=null and world.zone.id=="club" and not world.mission.active and session.board.get("active")!=null
+
 func open_panel(key: String, arg := "") -> void:
 	if busy:
+		return
+	if _pending_in_club() and key in ["board","map","studio","decor"]:
+		_display("pause","restore")
 		return
 	if key=="career":
 		_display("career",arg)
@@ -458,6 +467,7 @@ func _title_panel() -> void:
 	panel.sync_slots()
 
 func show_title() -> void:
+	_remember_scene()
 	_discard_stage()
 	street_origin = {}
 	session.slot = 0
@@ -493,12 +503,82 @@ func enter_slot(slot: int) -> void:
 		_error(result)
 		return
 	_idle()
-	if session.board.active!=null:
-		_display("pause","restore")
-	elif continuing:
-		travel("club")
+	if continuing and await _continue_scene():
+		return
+	if continuing or session.board.active!=null:
+		# A pre-checkpoint save can still own a registered run. Keep it
+		# available at the club board without abandoning it on the server.
+		await _build_world("club",{},"start",backdrop.index if backdrop else 0,0)
+		if session.board.active!=null:
+			world.notice("上次行动还未结算，按 {board} 继续或放弃。",5.)
 	else:
 		_open_board()
+
+# Capture only the selected slot, never an account credential or an
+# unconfirmed server write. Menus and F5 leave the underlying game intact.
+func _remember_scene() -> void:
+	if not session.save_id or session.profile.pending or not session.board: return
+	var state := {"last":last_district,"entry":street_origin}
+	var active = session.board.active
+	if world and not world.ended and world.mission.active==(active!=null):
+		state.field=WorldResume.capture(world)
+		if outside: state.outside=WorldResume.capture(outside)
+		if screen=="mini":
+			state.mini=WorldResume.Fields.capture(panel,WorldResume.Stage.MINI)
+	elif active and screen=="dialogue" and panel.phase=="open":
+		state.page=panel.page
+		state.intro=panel.intro!=null
+	else:
+		return
+	if not ResumeStore.save(session,state):
+		push_warning("无法保存当前现场，请检查本机可用空间。")
+
+func _continue_scene() -> bool:
+	var state := ResumeStore.read(session)
+	if not state: return false
+	var active = session.board.active
+	if active and active.version!=catalog.edition: return false
+	var plan: Dictionary=active.choice if active else {}
+	last_district=state.last if state.get("last") in session.board.access.districts else "sunny"
+	street_origin=state.get("entry",{})
+	if active and state.has("page"):
+		restore_run()
+		if not state.intro:
+			panel.page=clampi(state.page,0,maxi(0,panel.lines.size()-1))
+			if panel.intro: panel._reveal()
+			elif panel.page>0: panel._line()
+		return true
+	if not state.has("field") or not WorldResume.valid(state.field,self,plan): return false
+	_working("正在返回上次的现场…")
+	_discard_panel()
+	_discard_stage()
+	await get_tree().process_frame
+	chosen=plan
+	story_key=catalog.key(plan) if active else ""
+	if state.has("outside") and state.field.origin=="club" and not active and WorldResume.valid(state.outside,self,{}):
+		outside=_rebuild_scene(state.outside,{})
+		if outside:
+			outside.freeze(true)
+			stage.remove_child(outside)
+	world=_rebuild_scene(state.field,plan)
+	_idle()
+	if not world:
+		_release_outside()
+		return false
+	resume_world()
+	if state.has("mini") and active and world.mission.action:
+		open_panel("mini",world.mission.action)
+		WorldResume.Fields.restore(panel,WorldResume.Stage.MINI,state.mini)
+	return true
+
+func _rebuild_scene(data: Dictionary, plan: Dictionary):
+	var scene=World.instantiate()
+	stage.add_child(scene)
+	scene.build(self,data.origin,plan)
+	if WorldResume.restore(scene,data):
+		return scene
+	scene.free()
+	return null
 
 func _open_board(suggestion := "") -> void:
 	music("home")
@@ -530,6 +610,7 @@ func start(plan: Dictionary, origin := {}) -> void:
 		_error(reply)
 		return
 	_idle()
+	ResumeStore.clear(session)
 	restore_run()
 
 func restore_run() -> void:
@@ -577,6 +658,7 @@ func after_credits(from_archive: bool) -> void:
 func replay() -> void:
 	if busy or not session.board.active:
 		return
+	ResumeStore.clear(session)
 	chosen = session.board.active.choice
 	story_key = catalog.key(chosen)
 	_build_world(catalog.zone(story_key),chosen,"start",0,0)
@@ -604,6 +686,9 @@ func _build_world(area: String, plan: Dictionary, start_point: String, leader: i
 	resume_world()
 
 func travel(area: String, start_point := "start") -> void:
+	if not busy and _pending_in_club():
+		_display("pause","restore")
+		return
 	if busy or session.board.active!=null:
 		return
 	if area!="club" and area not in session.board.access.districts:
@@ -644,6 +729,7 @@ func mini_done(success: bool, grade: int) -> void:
 	world.music_stage()
 
 func failed(reason: String) -> void:
+	ResumeStore.clear(session)
 	failure = reason
 	sfx("damage")
 	_display("pause","failed")
@@ -660,6 +746,7 @@ func abandon() -> void:
 	if not reply.ok:
 		_error(reply)
 		return
+	ResumeStore.clear(session)
 	_discard_stage()
 	street_origin = {}
 	_open_board(current_key)
@@ -676,6 +763,7 @@ func won(report: Dictionary, clips: Array) -> void:
 	_show_settlement(reply.value)
 
 func _show_settlement(value: Dictionary) -> void:
+	ResumeStore.clear(session)
 	settlement = value
 	_working("正在保存通关记录…","results")
 	var reply := await session.refresh()

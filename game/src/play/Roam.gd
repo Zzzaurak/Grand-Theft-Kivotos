@@ -176,7 +176,6 @@ func _roll() -> void:
 	if id==past and available.size()>1:
 		id = available[(available.find(id)+1)%available.size()]
 	past = id
-	var step: Dictionary = world.app.catalog.story[id]
 	var point := _street(CORNERS.pick_random())
 	# Keep a fresh encounter within a short run, clear of exits and pickups.
 	var best := INF
@@ -193,15 +192,18 @@ func _roll() -> void:
 			point = candidate
 	var waterfront := _waterside()
 	if waterfront.is_finite(): point=waterfront
-	event = _pin("event",step.title,point,id)
+	_place_event(id,point)
+	if world.toast_time<=0:
+		world.notice("街头事件  ·  "+event.name+"    在地图上找粉色标记",2.38)
+	event_clock = 61.0
+
+func _place_event(id: String, point: Vector3) -> void:
+	event = _pin("event",world.app.catalog.story[id].title,point,id)
 	event.node = StreetScene.new()
 	world.add_child(event.node)
 	event.node.build(world,id,point)
 	var entry: Dictionary = world.app.catalog.find_entry(world.session.board,id)
 	event.offer = entry.choice.Available.get("options",[{}]).front()
-	if world.toast_time<=0:
-		world.notice("街头事件  ·  "+step.title+"    在地图上找粉色标记",2.38)
-	event_clock = 61.0
 
 func update(dt: float) -> void:
 	if available:

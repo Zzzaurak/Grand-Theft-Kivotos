@@ -366,6 +366,19 @@ func release() -> void:
 		"passer":member,"windup":.28 if on_foot else 0.0,"quiet":_sneaking()})
 	world.sfx("switch")
 
+func deploy_smoke(point: Vector3) -> void:
+	clear_fog()
+	fog = 8.0
+	smoke = Node3D.new()
+	world.add_child(smoke)
+	smoke.position = point
+	for i in 7:
+		var cloud := SphereMesh.new()
+		cloud.radius = randf_range(1.7,3.75)
+		cloud.height = cloud.radius*1.72
+		var loc := Vector3(randf_range(-4,4),randf_range(1,2),randf_range(-4,4))
+		Models.shape(smoke,cloud,loc,Color("d6ecff32") if _sneaking() else Color("d6ecff58"))
+
 func _surprise(point: Vector3, kind: int) -> void:
 	world.effects.burst(point+Vector3.UP*.5,COLORS[kind],17,1.7)
 	world.effects.wave(point,6.0,COLORS[kind],.67)
@@ -380,17 +393,7 @@ func _surprise(point: Vector3, kind: int) -> void:
 	if kind in [0,1]:
 		world.patrol.cancel_upload()
 	if kind==1:
-		clear_fog()
-		fog = 8.0
-		smoke = Node3D.new()
-		world.add_child(smoke)
-		smoke.position = point
-		for i in 7:
-			var cloud := SphereMesh.new()
-			cloud.radius = randf_range(1.7,3.75)
-			cloud.height = cloud.radius*1.72
-			var loc := Vector3(randf_range(-4,4),randf_range(1,2),randf_range(-4,4))
-			Models.shape(smoke,cloud,loc,Color("d6ecff32") if _sneaking() else Color("d6ecff58"))
+		deploy_smoke(point)
 	for foe in world.patrol.foes:
 		if not foe.alive() or foe.position.distance_to(point)>12:
 			continue

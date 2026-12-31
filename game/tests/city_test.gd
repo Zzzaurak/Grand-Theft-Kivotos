@@ -32,6 +32,11 @@ func run():
 		if zone=="eridu":
 			verify(traffic.fleet.is_empty(),"ruins have no shuttles")
 			continue
+		var locals: Array=world.crowd.walkers.filter(func(w):return not w.has("lane"))
+		verify(locals.size()==28,zone+" seven pedestrians per block")
+		for w in locals:
+			var point: Vector3=w.node.position
+			verify(minf(absf(point.x),absf(point.z))>7.,zone+" no intersection walkers")
 		verify(traffic.fleet.size()==4,zone+" four circuits")
 		var kinds := {}
 		for bus in traffic.fleet:
@@ -84,6 +89,15 @@ func run():
 		verify(traffic.fleet.size()==4 and not taxi.automatic,zone+" distant replacements only")
 		for bus in traffic.fleet:
 			verify(bus.node.position.length()>=24,zone+" replacement clear of player")
+	options.quality=false
+	await mount("sunny")
+	var occupied: Dictionary={}
+	for w in world.crowd.walkers:
+		if w.has("lane"): continue
+		var side := floori(4.*w.dist/w.length)
+		occupied[Vector3(w.center.x,side,w.center.z)]=true
+	verify(occupied.size()==16,"medium quality covers all four sides of each block")
+	options.quality=true
 	await mount("m23")
 	var stage = world.mission.arena
 	for id in ["air","front","link"]:

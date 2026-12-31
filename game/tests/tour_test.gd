@@ -465,7 +465,7 @@ func _run():
 	check(film.zone.bay.tiles.size()==6 and film.zone.gondolas.size()==24,"complete bay")
 	var tanks := film.life.vehicles.filter(func(v):return v.model.style in ["light","heavy"])
 	check(tanks.size()*2>film.life.vehicles.size() and tanks.all(func(v):return not v.model.treads.is_empty()),"tracked traffic majority")
-	check(film.life.pedestrians.size()>=60 and film.life.vehicles.size()>=55,"street population")
+	check(film.life.pedestrians.size()==80 and film.life.vehicles.size()>=55,"street population")
 	check(film.zone.harbor.boats.size()==film.zone.harbor.FLEET.size(),"all ferries")
 	_controls()
 	_album()

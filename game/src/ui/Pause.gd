@@ -22,7 +22,7 @@ func configure(value: String) -> void:
 				actions.remove_at(0)
 		_:
 			heading = "暂停一下"
-			summary = "本次行动已登记。退出后再次打开存档，会从本局起点继续。" if mission else "已结算的行动、研发、家具与卡带均自动保存。"
+			summary = "返回标题或退出游戏后，可在本机继续当前目标。" if mission else "返回标题或退出游戏后，可在本机回到当前现场。"
 			actions = [["resume","回到现场"],["help","操作与设置"],["road","回到路面"]]
 			if mission:
 				actions.append_array([["retry","从头重试"],["abandon","放弃本局"]])

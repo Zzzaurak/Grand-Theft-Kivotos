@@ -113,14 +113,12 @@ func build(zone) -> void:
 			var schedule: Array=BLOCKS[key][i]
 			var gap: float=traffic.quarter*4./schedule[0]
 			_car(style,traffic,{"mid":center,"phase":0.},gap/HEADWAY,(START+schedule[1])*gap)
-			# A second lane near the central arcade would overlap the traffic
-			# on the ring, so use two pedestrian paces there instead.
-			for j in 3:
-				stroll.origin = bay.centers[key]
-				stroll.spawn(center-stroll.origin,j+i*3,walk,key)
+			# One student per side of the block, using the game sidewalks.
+			stroll.origin = bay.centers[key]
+			for j in 4:
+				stroll.spawn(center-stroll.origin,j,walk,key)
 				var person: Dictionary = stroll.walkers.back()
-				person.dist = person.radius*(.53+fposmod((i+1)*3.57+j*2.5,7.))
-				person.speed = .84+.073*i+(.09 if person.dir>0 else .0)
+				Crowd.space_on_path(person,j,4,i)
 				person.ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 				_atmosphere(person.node,105.)
 	source.free()

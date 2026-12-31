@@ -12,6 +12,8 @@ arcade.secret
 zzzaurak.txt
 test-zzzaurak.txt
 arcade-player.json*
+*-resume-*.bin
+*-resume-*.bin.tmp
 arcade-player-settings.cfg
 player-desktop.json*
 player-desktop-settings.cfg

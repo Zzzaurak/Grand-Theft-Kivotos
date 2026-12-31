@@ -24,7 +24,7 @@ GAME = ROOT / "game"
 SERVER = SERVICE_DIR / "server" if BUNDLED else ROOT / "dist/server"
 TEST_CASES = ("session", "account", "career", "recovery", "stage", "puzzle", "roam", "city", "bay", "waterfront", "limits", "expedition", "suspension", "motion", "fleet", "typography", "navigation", "gps", "dispatch", "hud",
               "combat", "heist", "street", "events", "spatial", "cinema", "lighting", "environment", "harbor", "tour",
-              "ui", "garage", "bindings", "credits", "campaign", "remapped")
+              "ui", "resume", "garage", "bindings", "credits", "campaign", "remapped")
 
 
 def validate_content():
@@ -182,10 +182,14 @@ def serve(test=False):
 
 def godot_test(godot, test, env):
     env=dict(env,KIVOTOS_PROFILE="test_"+uuid.uuid4().hex)
-    fast=test in ("limits_test","expedition_test","hud_test","bay_test","waterfront_test","suspension_test","gps_test","dispatch_test","stage_test","puzzle_test","roam_test","motion_test","garage_test","events_test","campaign_test","remapped_test")
+    fast=test in ("limits_test","expedition_test","hud_test","bay_test","waterfront_test","suspension_test","gps_test","dispatch_test","stage_test","puzzle_test","roam_test","resume_test","motion_test","garage_test","events_test","campaign_test","remapped_test")
     cmd=[godot,"--path",str(GAME),"--headless","--script",f"res://tests/{test}.gd","--quit-after","220000" if fast else "14400"]
     if fast:
         cmd.extend(["--fixed-fps","30"])
+    # Fixed FPS advances simulated time even while the local API is still
+    # working. Yield a millisecond per frame during the two full campaigns.
+    if test in ("campaign_test","remapped_test"):
+        cmd.extend(["--frame-delay","1"])
     log=LOCAL / (test+".log")
     with tempfile.TemporaryDirectory(prefix="Kivotos-test-") as profiles, log.open("w",encoding="utf-8") as file:
         env["KIVOTOS_TEST_DATA"] = profiles

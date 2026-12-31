@@ -6,6 +6,8 @@ const Models = preload("res://src/world/Models.gd")
 var world
 var walkers := []
 var walk_bank := {}
+# Density and quality must not move the combat and traffic random streams.
+var variety := RandomNumberGenerator.new()
 var origin := Vector3.ZERO
 var scale_factor := 1.0
 
@@ -17,10 +19,13 @@ func setup(parent: Node3D) -> void:
 	var original := Models.animation(sample).get_animation("Cafe_Walk")
 	origin = world.zone.offset
 	scale_factor = world.zone.scale_factor
+	var per_block := 7 if world.high_detail else 4
 	for x in [-18,18]:
 		for z in [-18,18]:
-			for i in (6 if world.high_detail else 3):
+			var corner := int(x>0)+2*int(z>0)
+			for i in per_block:
 				spawn(Vector3(x*scale_factor,.04,z*scale_factor),i,original,world.zone.id)
+				space_on_path(walkers.back(),i,per_block,corner)
 	if world.zone.bay:
 		# Keep one pool for all six districts. The same pair of civilian rigs
 		# can walk the observation deck, flower gardens or sand by the wheel.
@@ -48,7 +53,7 @@ func _assign_walk(w: Dictionary) -> void:
 
 func spawn(center: Vector3, i: int, source: Animation, area: String) -> void:
 	var id: String = Models.STUDENTS[(i+int(center.x>0))%2]
-	var model := Models.character(id,randf_range(1.23,1.43))
+	var model := Models.character(id,variety.randf_range(1.23,1.43))
 	world.add_child(model)
 	var ap := Models.animation(model)
 	var rig: Skeleton3D = model.find_children("*","Skeleton3D",true,false)[0]
@@ -58,18 +63,27 @@ func spawn(center: Vector3, i: int, source: Animation, area: String) -> void:
 	ap.play("Street/Stroll")
 	ap.advance(0)
 	_equip_walker(rig,ap)
-	ap.seek(randf(),true)
+	ap.seek(variety.randf(),true)
 	# Both rigs are authored at the same scale. The supporting foot travels
 	# 0.30 model units per step in Cafe_Walk and 0.61 during Move_Ing.
 	var person := {"node":model,"ap":ap,"center":origin+center,"local_center":center,"dir":1 if i%2==0 else -1,
-		"dist":0.0,"speed":randf_range(.71,.99),"panic":0.0,"stun":0.0,"hp":HEALTH,
+		"dist":0.0,"speed":variety.randf_range(.71,.99),"panic":0.0,"stun":0.0,"hp":HEALTH,
 		"stride":model.scale.y*.60,"sprint":model.scale.y*1.22}
 	if DisplayServer.get_name()!="headless":
 		person.contact=Footlight.new(model)
 	_block(person,area)
-	person.dist=fposmod((i+randf_range(-.18,.18))/6.,1.)*person.length
-	_place(person)
 	walkers.append(person)
+
+# Stagger the four blocks. Same-direction walkers share a pace on each
+# pavement so they don't bunch up during a long visit or a camera take.
+static func space_on_path(w: Dictionary, index: int, count: int, corner: int) -> void:
+	var offset := fposmod(.38+corner*.27,1.)
+	w.dist=(index+offset)*w.length/count
+	w.speed=.78+.046*corner+(.068 if w.dir>0 else 0.)
+	var pos := sidewalk(w,w.dist)
+	var facing := sidewalk(w,w.dist+.1*w.dir)-pos
+	w.node.position=pos
+	w.node.rotation.y=atan2(facing.x,facing.z)
 
 static func _block(w: Dictionary, area: String) -> void:
 	# Two footpaths between the shop fronts and the street furniture.
@@ -277,7 +291,8 @@ func update(dt: float) -> void:
 	for w in walkers:
 		if w.has("stroll") and w.stroll.is_empty(): continue
 		var scene: Node3D = w.node
-		var near := scene.position.distance_squared_to(world.crew.body.position)<41*41
+		var radius := 52. if scene.visible else 48.
+		var near := scene.position.distance_squared_to(world.crew.body.position)<radius*radius
 		if scene.visible!=near:
 			scene.visible = near
 			scene.process_mode = Node.PROCESS_MODE_INHERIT if near else Node.PROCESS_MODE_DISABLED

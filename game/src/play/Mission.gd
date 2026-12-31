@@ -34,6 +34,7 @@ var instruction := ""
 var detail := ""
 var hint := ""
 var travel := false
+var stage_start := Vector3.ZERO
 var started := false
 var playing := false
 var index := 0
@@ -240,6 +241,7 @@ func complete() -> void:
 		world.crew.active.pose(["Victory_Start","Victory_End","Normal_Idle"],.88)
 
 func _begin() -> void:
+	stage_start = where()
 	step = pending[index]
 	time = 0
 	count = 0
