@@ -89,6 +89,7 @@ game/icon.svg.import
 *.zip
 *.pck
 *.mp4
+!/docs/media/momoi.mp4
 *.mov
 *.avi
 .ruff_cache/

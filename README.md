@@ -10,7 +10,15 @@
 
 </div>
 
-![《侠盗基沃托斯》标题画面，小桃在晴空街区等你](docs/images/title.png)
+[![观看《桃井的经费说明会》｜小桃在晴空街区等你](docs/images/title.png)](docs/media/momoi.mp4)
+
+<div align="center">
+
+**[▶ 桃井的经费说明会](docs/media/momoi.mp4)**　·　2 分 42 秒　·　中文合成配音与字幕　·　[下载 MP4（1080p，36.8 MB）](https://github.com/Zzzaurak/Grand-Theft-Kivotos/raw/refs/heads/main/docs/media/momoi.mp4)
+
+00:25 六区航拍　／　00:48 跨海追逐　／　00:59 白子的银行计划　／　01:38 后端如何结算
+
+</div>
 
 游戏开发部的预算又被卡住了。小桃决定把管经费的优香写成头号反派，拉上小绿、柚子、爱丽丝和凯伊，在游戏里抢回预算。
 
@@ -137,3 +145,11 @@ python3 start.py --test all
 本项目是《碧蓝档案》的非官方同人作品，与原作发行方无隶属关系。角色、名称和相关素材的权利归各自权利人所有。模型来源链接仅用于标明依赖。请勿将本地模型、生成的载具或含有这些素材的导出包一并上传。
 
 城市和道路的生成脚本见 [art/](art/)。环境贴图采用 [Poly Haven CC0 素材](material/textures/LICENSE_CC0.md)，内置中文字体为 [Noto Sans CJK SC 的改名子集](game/assets/fonts/OFL.txt)。游戏配乐由 OpenAI Sound 生成并在本地剪辑。上述素材的许可各自适用。
+
+### 演示视频与配音
+
+《桃井的经费说明会》由 Godot 实机录制，直升机坠海是为影片单独拍摄的特别演出。片中小桃的中文旁白为 **AI 合成**，台词为本项目撰写，原作声优未参与本片录制。
+
+- **合成工具**　使用 [RVC-Boss / GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS) 在本机逐句合成，框架代码采用 [MIT 许可证](https://github.com/RVC-Boss/GPT-SoVITS/blob/main/LICENSE)。
+- **角色音色**　采用[白菜工厂1145号员工](https://space.bilibili.com/518098961)训练的才羽桃井模型。所用权重与 [UnlimitedBurst 分享的版本](https://huggingface.co/UnlimitedBurst/GPT-SoVITS) 中的 `才羽桃井-e10.ckpt` 和 `才羽桃井_e10_s310.pth` 一致。
+- **日语参考音频**　选用《碧蓝档案》日语版小桃的大厅、登录和生日祝福语音。仓库仅收录演示成片，未附带配音权重和参考录音。框架的 MIT 许可不涵盖原作语音和角色权利。
